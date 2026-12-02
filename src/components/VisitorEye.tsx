@@ -79,22 +79,22 @@ export function VisitorEye() {
           ref={panelRef}
           role="dialog"
           aria-label="Site viewers by country"
-          className="w-[min(20.5rem,calc(100vw-2.5rem))] rounded-2xl border border-white/[0.1] bg-[#070b16]/95 backdrop-blur-xl shadow-2xl shadow-black/50 overflow-hidden"
+          className="w-[min(20.5rem,calc(100vw-2.5rem))] rounded-2xl border border-black/[0.08] bg-white/95 backdrop-blur-xl shadow-lift overflow-hidden dark:border-white/10 dark:bg-[#1c1c1e]/95"
         >
-          <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3 border-b border-white/[0.06]">
+          <div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3 border-b border-black/[0.06]">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-cyan-400/80">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-secondary">
                 Site viewers
               </p>
-              <p className="mt-1 font-display text-2xl font-bold text-white tabular-nums">
+              <p className="mt-1 font-display text-2xl font-semibold text-ink tabular-nums">
                 {loading && !stats ? '—' : formatCount(total)}
               </p>
-              <p className="mt-0.5 text-xs text-slate-400">Total visits so far</p>
+              <p className="mt-0.5 text-xs text-ink-secondary">Total visits so far</p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/[0.06] transition-colors"
+              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-soft transition-colors"
               aria-label="Close viewers"
             >
               <X size={14} />
@@ -103,7 +103,7 @@ export function VisitorEye() {
 
           <div className="max-h-64 overflow-y-auto px-2 py-2">
             {countries.length === 0 ? (
-              <p className="px-2 py-4 text-sm text-slate-500 text-center">
+              <p className="px-2 py-4 text-sm text-ink-secondary text-center">
                 {loading ? 'Loading countries…' : 'No country data yet — check back soon.'}
               </p>
             ) : (
@@ -111,36 +111,37 @@ export function VisitorEye() {
                 {countries.map((c) => (
                   <li
                     key={c.code}
-                    className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-white/[0.04]"
+                    className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-soft"
                   >
                     <span className="text-base leading-none" aria-hidden>
                       {c.flag}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm text-slate-200 truncate">{c.name}</p>
-                      <p className="text-[10px] font-mono text-slate-500">{c.code}</p>
+                      <p className="text-sm text-ink truncate">{c.name}</p>
+                      <p className="text-[10px] text-ink-tertiary">{c.code}</p>
                     </div>
-                    <span className="text-sm font-mono text-cyan-300/90 tabular-nums">
-                      {formatCount(c.count)}
-                    </span>
+                    <span className="text-sm text-apple-blue tabular-nums">{formatCount(c.count)}</span>
                   </li>
                 ))}
               </ul>
             )}
           </div>
-
         </div>
       )}
 
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="group flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#070b16]/90 backdrop-blur-md pl-3 pr-3.5 py-2.5 text-slate-200 shadow-lg shadow-black/40 hover:border-cyan-400/30 hover:text-white transition-colors"
+        className="group flex items-center gap-2 rounded-2xl border border-white/60 bg-white/45 backdrop-blur-[28px] pl-3 pr-3.5 py-2.5 text-ink shadow-dock hover:border-mac-blue/30 transition-colors dark:border-white/12 dark:bg-white/[0.08] dark:hover:border-mac-blue/40"
         aria-expanded={open}
         aria-label={open ? 'Hide site viewers' : 'Show site viewers'}
       >
-        {open ? <EyeOff size={16} className="text-cyan-300" /> : <Eye size={16} className="text-cyan-300" />}
-        <span className="text-xs font-mono tabular-nums text-slate-300 group-hover:text-white">
+        {open ? (
+          <EyeOff size={16} className="text-apple-blue" />
+        ) : (
+          <Eye size={16} className="text-apple-blue" />
+        )}
+        <span className="text-xs tabular-nums text-ink-secondary group-hover:text-ink">
           {loading && !stats ? '…' : formatCount(total)}
         </span>
       </button>

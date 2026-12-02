@@ -4,14 +4,16 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, FileText, X, ZoomIn } from 'lucide-react'
 import { marked } from 'marked'
 import { AuroraBackground } from '../components/AuroraBackground'
-import { ScrollProgress, Navbar } from '../components/Navbar'
-import { Footer } from '../components/Footer'
-import { getDocumentBySlug, documents } from '../data/documents'
+import { SiteAtmosphere } from '../components/SiteAtmosphere'
 import { BlogComments } from '../components/BlogComments'
+import { BlogCardMark, BlogOrbitGraphic } from '../components/BlogGraphics'
+import { Footer } from '../components/Footer'
+import { MacWindow } from '../components/MacWindow'
+import { ScrollProgress, Navbar } from '../components/Navbar'
+import { getDocumentBySlug, documents } from '../data/documents'
 
 marked.setOptions({ gfm: true, breaks: false })
 
-/** GitHub-compatible heading slug so in-doc TOC anchors resolve. */
 function githubSlug(text: string) {
   return text
     .toLowerCase()
@@ -75,79 +77,102 @@ export function DocumentView() {
 
   if (!doc) return <Navigate to="/blog" replace />
 
-  // Page already shows doc.title — drop the markdown's leading H1 so it isn't doubled.
   const html = withHeadingIds(
     (marked.parse(doc.markdown) as string).replace(/^\s*<h1[\s\S]*?<\/h1>\s*/i, ''),
   ).replace(/<img /g, '<img loading="eager" decoding="async" class="doc-zoomable" ')
   const related = documents.filter((d) => d.slug !== doc.slug).slice(0, 2)
+  const docIndex = Math.max(
+    0,
+    documents.findIndex((d) => d.slug === doc.slug),
+  )
 
   return (
     <div className="relative min-h-screen">
       <AuroraBackground />
+      <SiteAtmosphere />
       <ScrollProgress />
       <Navbar />
-      <main className="relative z-10 pt-28 pb-24">
-        <article className="max-w-6xl mx-auto px-6 md:px-8">
+      <main className="relative z-10 pt-20 pb-24">
+        <article className="max-w-6xl mx-auto px-4 sm:px-6">
+          <Link
+            to="/blog"
+            className="inline-flex items-center gap-1.5 text-[13px] text-ink-secondary hover:text-mac-blue transition-colors mb-5"
+          >
+            <ArrowLeft size={14} />
+            All posts
+          </Link>
+
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-            <Link
-              to="/blog"
-              className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-cyan-300 transition-colors mb-10"
-            >
-              <ArrowLeft size={14} />
-              All posts
-            </Link>
-
-            <div className="flex flex-wrap gap-2 mb-6">
-              {doc.tags.map((tag) => (
-                <span key={tag} className="tag-cyan">
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            <p className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 mb-3">
-              <FileText size={12} />
-              {doc.type} · {doc.audience}
-            </p>
-
-            <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-white tracking-normal leading-[1.2] max-w-4xl [word-spacing:0.06em]">
-              {doc.title}
-            </h1>
-            <p className="mt-3 text-sm font-mono text-slate-500">
-              Updated {formatDate(doc.updated)}
-            </p>
-            <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-slate-600">
-              <ZoomIn size={12} />
-              Click any diagram to enlarge
-            </p>
+            <MacWindow title={`${doc.slug}.md — Preview`} glow="multi" className="mb-6">
+              <div className="relative overflow-hidden p-7 sm:p-10 min-h-[200px]">
+                <BlogOrbitGraphic />
+                <div className="relative max-w-3xl">
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    {doc.tags.map((tag) => (
+                      <span key={tag} className="tag-cyan">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-secondary mb-3">
+                    <FileText size={12} />
+                    {doc.type} · {doc.audience}
+                  </p>
+                  <h1 className="font-display text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-ink tracking-[-0.03em] leading-[1.15]">
+                    {doc.title}
+                  </h1>
+                  <p className="mt-3 text-[13px] font-mono text-ink-secondary">
+                    Updated {formatDate(doc.updated)}
+                  </p>
+                  <p className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-ink-tertiary">
+                    <ZoomIn size={12} />
+                    Click any diagram to enlarge
+                  </p>
+                </div>
+              </div>
+            </MacWindow>
           </motion.div>
 
-          <motion.div
-            ref={proseRef}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.08 }}
-            className="doc-prose doc-prose-wide mt-10"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+          <MacWindow title="Content" glow="blue" className="mb-8">
+            <motion.div
+              ref={proseRef}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.08 }}
+              className="doc-prose doc-prose-wide p-6 sm:p-8 md:p-10"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          </MacWindow>
 
-          <BlogComments slug={doc.slug} />
+          <div className="mb-8">
+            <MacWindow title="Comments" glow="mint">
+              <div className="p-5 sm:p-6 md:p-8">
+                <BlogComments slug={doc.slug} />
+              </div>
+            </MacWindow>
+          </div>
 
-          <div className="mt-14 pt-10 border-t border-white/[0.06] max-w-3xl">
-            <p className="section-label mb-6">More writing</p>
-            <div className="space-y-5">
-              {related.map((r) => (
-                <Link key={r.slug} to={`/blog/${r.slug}`} className="block group">
-                  <h3 className="font-display text-lg font-semibold text-white group-hover:text-cyan-300 transition-colors">
-                    {r.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-500">
-                    {r.type} · {r.tags.join(' · ')}
-                  </p>
+          <MacWindow title="More writing" glow="mint">
+            <div className="p-5 sm:p-6 space-y-3">
+              {related.map((r, i) => (
+                <Link
+                  key={r.slug}
+                  to={`/blog/${r.slug}`}
+                  className="flex gap-3.5 items-start rounded-2xl border border-black/[0.04] bg-white/50 p-3.5 hover:border-mac-blue/20 hover:bg-white transition-colors group dark:border-white/[0.06] dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
+                >
+                  <BlogCardMark seed={docIndex + i + 1} />
+                  <div className="min-w-0">
+                    <h3 className="font-display text-[15px] font-semibold text-ink group-hover:text-mac-blue transition-colors leading-snug">
+                      {r.title}
+                    </h3>
+                    <p className="mt-1 text-[12px] text-ink-secondary">
+                      {r.type} · {r.tags.slice(0, 3).join(' · ')}
+                    </p>
+                  </div>
                 </Link>
               ))}
             </div>
-          </div>
+          </MacWindow>
         </article>
       </main>
       <Footer />

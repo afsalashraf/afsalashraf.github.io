@@ -1,6 +1,9 @@
 import { AuroraBackground } from '../components/AuroraBackground'
+import { SiteAtmosphere } from '../components/SiteAtmosphere'
+import { FloatingNodes } from '../components/FloatingNodes'
 import { ScrollProgress, Navbar } from '../components/Navbar'
 import { Hero } from '../components/Hero'
+import { LogoMarquee } from '../components/LogoMarquee'
 import { Stats } from '../components/Stats'
 import { About } from '../components/About'
 import { WorkShowcase, Experience } from '../components/WorkShowcase'
@@ -15,10 +18,13 @@ export function HomePage() {
   return (
     <div className="relative min-h-screen">
       <AuroraBackground />
+      <FloatingNodes />
+      <SiteAtmosphere />
       <ScrollProgress />
       <Navbar />
       <main className="relative z-10">
         <Hero />
+        <LogoMarquee />
         <Stats />
         <About />
         <WorkShowcase />

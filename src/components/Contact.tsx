@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Download, ExternalLink, Linkedin, Mail, MapPin, Phone } from 'lucide-react'
+import { ExternalLink, Github, Linkedin, Mail, MapPin, Phone } from 'lucide-react'
 import { profile } from '../data/portfolio'
 
 const channels = [
@@ -19,6 +19,14 @@ const channels = [
     description: 'Message me for opportunities or introductions',
   },
   {
+    label: 'GitHub',
+    value: 'github.com/afsalashraf',
+    href: profile.github,
+    icon: Github,
+    external: true,
+    description: 'Open-source work, experiments, and project references',
+  },
+  {
     label: 'Toptal',
     value: 'Hire via Toptal',
     href: profile.toptal,
@@ -26,19 +34,12 @@ const channels = [
     external: true,
     description: 'Top 3% vetted talent — contract and remote engagements',
   },
-  {
-    label: 'Phone',
-    value: profile.phone,
-    href: `tel:${profile.phone.replace(/\s/g, '')}`,
-    icon: Phone,
-    description: 'UAE · available for scheduled calls',
-  },
 ]
 
 export function Contact() {
   return (
-    <section id="contact" className="py-24 border-t border-white/[0.06]">
-      <div className="max-w-5xl mx-auto px-6">
+    <section id="contact" className="section-shell with-rule">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -46,14 +47,14 @@ export function Contact() {
           className="text-center max-w-2xl mx-auto"
         >
           {profile.available && (
-            <span className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-emerald-400/90 mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="status-pill mb-4">
+              <span className="status-pill-dot" />
               Open to opportunities
             </span>
           )}
           <p className="section-label mb-3">Contact</p>
           <h2 className="section-title">Let&apos;s work together</h2>
-          <p className="mt-4 text-slate-500 text-[15px] leading-relaxed">
+          <p className="mt-4 text-ink-secondary text-[17px] leading-relaxed">
             Open to AI platform architecture, cloud engineering leadership, and enterprise
             transformation roles across the UAE and globally — remote or hybrid.
           </p>
@@ -72,25 +73,67 @@ export function Contact() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.06 }}
-                className="glass-card p-6 group hover:border-white/[0.12] transition-all"
+                whileHover={{ y: -4, scale: 1.01 }}
+                className="glass-card p-6 group"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.06] flex items-center justify-center text-cyan-400/80 group-hover:text-cyan-400 transition-colors">
+                  <motion.div
+                    className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-signal/15 to-signal-mint/20 border border-white/80 dark:border-white/10 flex items-center justify-center text-signal shadow-soft"
+                    whileHover={{ rotate: 8, scale: 1.08 }}
+                  >
                     <Icon size={18} />
-                  </div>
+                  </motion.div>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-mono uppercase tracking-[0.16em] text-slate-600">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-secondary">
                       {ch.label}
                     </p>
-                    <p className="font-medium text-white mt-1 group-hover:text-cyan-50 transition-colors">
+                    <p className="font-medium text-ink mt-1 group-hover:text-apple-blue transition-colors">
                       {ch.value}
                     </p>
-                    <p className="text-xs text-slate-500 mt-2 leading-relaxed">{ch.description}</p>
+                    <p className="text-xs text-ink-secondary mt-2 leading-relaxed">{ch.description}</p>
                   </div>
                 </div>
               </motion.a>
             )
           })}
+
+          {profile.phones.map((p, i) => (
+            <motion.a
+              key={p.tel}
+              href={`tel:${p.tel}`}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: (channels.length + i) * 0.06 }}
+              whileHover={{ y: -4, scale: 1.01 }}
+              className="glass-card p-6 group"
+            >
+              <div className="flex items-start gap-4">
+                <motion.div
+                  className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-signal/15 to-signal-mint/20 border border-white/80 dark:border-white/10 flex items-center justify-center text-signal shadow-soft"
+                  whileHover={{ rotate: 8, scale: 1.08 }}
+                >
+                  <Phone size={18} />
+                </motion.div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-secondary">
+                    Phone · {p.label}
+                  </p>
+                  <p className="font-medium text-ink mt-1 group-hover:text-apple-blue transition-colors flex items-center gap-2">
+                    <span className="text-lg leading-none" aria-hidden>
+                      {p.flag}
+                    </span>
+                    <span className="tabular-nums">{p.display}</span>
+                  </p>
+                  <p className="text-xs text-ink-secondary mt-2 leading-relaxed">
+                    {p.label === 'UAE'
+                      ? 'Abu Dhabi · available for scheduled calls'
+                      : 'India · WhatsApp-friendly for quick reach'}
+                  </p>
+                </div>
+              </div>
+            </motion.a>
+          ))}
         </div>
 
         <motion.div
@@ -101,27 +144,32 @@ export function Contact() {
           className="mt-8 glass-card p-6 md:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
         >
           <div className="flex items-start gap-3">
-            <MapPin size={18} className="text-slate-600 flex-shrink-0 mt-0.5" />
+            <MapPin size={18} className="text-ink-muted flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-medium text-white">{profile.location}</p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-sm font-medium text-ink">{profile.location}</p>
+              <p className="text-xs text-ink-secondary mt-1">
                 {profile.title} · {profile.subtitle}
               </p>
             </div>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href={profile.resume} download className="btn-primary text-sm !px-5 !py-2.5">
-              <Download size={16} />
-              Download Resume
-            </a>
             <a
               href={profile.toptal}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-ghost text-sm !px-5 !py-2.5"
+              className="btn-primary text-sm !px-5 !py-2.5"
             >
               <ExternalLink size={16} />
               Toptal Profile
+            </a>
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost text-sm !px-5 !py-2.5"
+            >
+              <Github size={16} />
+              GitHub
             </a>
           </div>
         </motion.div>

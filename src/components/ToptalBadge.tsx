@@ -31,40 +31,47 @@ type ToptalBadgeProps = {
 
 export function ToptalBadge({ className = '' }: ToptalBadgeProps) {
   return (
-    <motion.a
-      href={profile.toptal}
-      target="_blank"
-      rel="noopener noreferrer"
+    <motion.div
+      className={`shrink-0 ${className}`}
       initial={{ opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: 0.35, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className={`group block shrink-0 ${className}`}
-      aria-label="Top 3% Toptal talent — view profile and hire on Toptal"
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      animate={{ y: [0, -6, 0] }}
+      transition={{
+        opacity: { delay: 0.2, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+        scale: { delay: 0.2, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+        y: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+      }}
     >
-      <div
-        className="inline-block p-1.5 transition-transform duration-300 group-hover:scale-[1.03]"
-        style={{ clipPath: hex, background: '#25a9ef' }}
+      <motion.a
+        href={profile.toptal}
+        target="_blank"
+        rel="noopener noreferrer"
+        whileHover={{ scale: 1.04 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+        className="group block"
+        aria-label="Top 3% Toptal talent — view profile and hire on Toptal"
       >
-        <div
-          className="w-[200px] flex flex-col items-center gap-2 pt-6 pb-10 text-white text-center"
-          style={{
-            clipPath: hex,
-            background: 'linear-gradient(153deg, #0667ff 18%, #204ecf 40%, #0f256e 80%)',
-            boxShadow: '0 28px 50px rgba(6, 30, 96, 0.35)',
-          }}
-        >
-          <ToptalStars />
-          <h3 className="m-0 text-[19px] font-bold leading-none tracking-tight">TOP 3% TALENT</h3>
-          <div className="w-[120px] h-px bg-[#25a9ef]" />
-          <span className="text-base opacity-80 -mb-1.5">Vetted by</span>
-          <ToptalWordmark />
-          <span
-            className="inline-flex items-center justify-center px-5 py-1 rounded-md bg-[#296bff] text-white text-base font-medium mt-1 group-hover:bg-[#3d7aff] transition-colors"
+        <div className="inline-block p-1.5" style={{ clipPath: hex, background: '#25a9ef' }}>
+          <div
+            className="w-[200px] flex flex-col items-center gap-2 pt-6 pb-10 text-white text-center"
+            style={{
+              clipPath: hex,
+              background: 'linear-gradient(153deg, #0667ff 18%, #204ecf 40%, #0f256e 80%)',
+              boxShadow: '0 28px 50px rgba(6, 30, 96, 0.35)',
+            }}
           >
-            Hire me
-          </span>
+            <ToptalStars />
+            <h3 className="m-0 text-[19px] font-bold leading-none tracking-tight">TOP 3% TALENT</h3>
+            <div className="w-[120px] h-px bg-[#25a9ef]" />
+            <span className="text-base opacity-80 -mb-1.5">Vetted by</span>
+            <ToptalWordmark />
+            <span className="inline-flex items-center justify-center px-5 py-1 rounded-md bg-[#296bff] text-white text-base font-medium mt-1 group-hover:bg-[#3d7aff] transition-colors">
+              Hire me
+            </span>
+          </div>
         </div>
-      </div>
-    </motion.a>
+      </motion.a>
+    </motion.div>
   )
 }

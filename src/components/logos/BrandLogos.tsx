@@ -1,4 +1,11 @@
-type LogoProps = { className?: string; size?: number }
+type LogoProps = {
+  className?: string
+  size?: number
+  /** Clip into a square Mac-style tile (object-contain). */
+  square?: boolean
+  /** Fill parent — for landscape dock tiles. */
+  fill?: boolean
+}
 type LogoComponent = (props: LogoProps) => JSX.Element
 
 export function AzureLogo({ className = '', size = 40 }: LogoProps) {
@@ -124,12 +131,52 @@ const imageLogos: Record<string, ImageLogoConfig> = {
   calicut: { src: '/logos/calicut.png', aspect: 1 },
 }
 
+type ImageLogoProps = LogoProps & ImageLogoConfig
+
 function ImageBrandLogo({
   src,
   aspect,
   size = 40,
   className = '',
-}: LogoProps & ImageLogoConfig) {
+  square = false,
+  fill = false,
+}: ImageLogoProps) {
+  if (fill) {
+    return (
+      <div
+        className={`flex h-full w-full items-center justify-center overflow-hidden px-[15%] py-[22%] ${className}`}
+        aria-hidden
+      >
+        <img
+          src={src}
+          alt=""
+          className="max-h-full max-w-full object-contain"
+          draggable={false}
+        />
+      </div>
+    )
+  }
+
+  if (square) {
+    const maxW = Math.round(size * 0.72)
+    const maxH = Math.round(size * 0.42)
+    return (
+      <div
+        className={`flex items-center justify-center overflow-hidden shrink-0 ${className}`}
+        style={{ width: size, height: size }}
+        aria-hidden
+      >
+        <img
+          src={src}
+          alt=""
+          className="h-auto w-auto object-contain"
+          style={{ maxWidth: maxW, maxHeight: maxH }}
+          draggable={false}
+        />
+      </div>
+    )
+  }
+
   const height = size
   const width = Math.round(size * aspect)
 
@@ -149,32 +196,32 @@ function ImageBrandLogo({
   )
 }
 
-export function AdcbLogo({ className = '', size = 40 }: LogoProps) {
-  return <ImageBrandLogo {...imageLogos.adcb} size={size} className={className} />
+export function AdcbLogo(props: LogoProps) {
+  return <ImageBrandLogo {...imageLogos.adcb} {...props} />
 }
 
-export function WalmartLogo({ className = '', size = 40 }: LogoProps) {
-  return <ImageBrandLogo {...imageLogos.walmart} size={size} className={className} />
+export function WalmartLogo(props: LogoProps) {
+  return <ImageBrandLogo {...imageLogos.walmart} {...props} />
 }
 
-export function TechMahindraLogo({ className = '', size = 40 }: LogoProps) {
-  return <ImageBrandLogo {...imageLogos.techm} size={size} className={className} />
+export function TechMahindraLogo(props: LogoProps) {
+  return <ImageBrandLogo {...imageLogos.techm} {...props} />
 }
 
-export function XeroxLogo({ className = '', size = 40 }: LogoProps) {
-  return <ImageBrandLogo {...imageLogos.xerox} size={size} className={className} />
+export function XeroxLogo(props: LogoProps) {
+  return <ImageBrandLogo {...imageLogos.xerox} {...props} />
 }
 
-export function SyntelLogo({ className = '', size = 40 }: LogoProps) {
-  return <ImageBrandLogo {...imageLogos.syntel} size={size} className={className} />
+export function SyntelLogo(props: LogoProps) {
+  return <ImageBrandLogo {...imageLogos.syntel} {...props} />
 }
 
-export function SmuLogo({ className = '', size = 40 }: LogoProps) {
-  return <ImageBrandLogo {...imageLogos.smu} size={size} className={className} />
+export function SmuLogo(props: LogoProps) {
+  return <ImageBrandLogo {...imageLogos.smu} {...props} />
 }
 
-export function CalicutLogo({ className = '', size = 40 }: LogoProps) {
-  return <ImageBrandLogo {...imageLogos.calicut} size={size} className={className} />
+export function CalicutLogo(props: LogoProps) {
+  return <ImageBrandLogo {...imageLogos.calicut} {...props} />
 }
 
 const logoMap: Record<string, LogoComponent> = {
@@ -198,14 +245,45 @@ const logoMap: Record<string, LogoComponent> = {
   calicut: CalicutLogo,
 }
 
-export function BrandLogo({ name, size = 40, className = '' }: { name: string; size?: number; className?: string }) {
+export function BrandLogo({
+  name,
+  size = 40,
+  className = '',
+  square = false,
+  fill = false,
+}: {
+  name: string
+  size?: number
+  className?: string
+  square?: boolean
+  fill?: boolean
+}) {
   const Logo = logoMap[name]
   if (!Logo) return null
-  return <Logo size={size} className={className} />
+  return (
+    <Logo
+      size={size}
+      className={className}
+      {...(square ? { square: true } : {})}
+      {...(fill ? { fill: true } : {})}
+    />
+  )
 }
 
-export function CompanyLogo({ id, size = 40, className = '' }: { id: string; size?: number; className?: string }) {
-  return <BrandLogo name={id} size={size} className={className} />
+export function CompanyLogo({
+  id,
+  size = 40,
+  className = '',
+  square = false,
+  fill = false,
+}: {
+  id: string
+  size?: number
+  className?: string
+  square?: boolean
+  fill?: boolean
+}) {
+  return <BrandLogo name={id} size={size} className={className} square={square} fill={fill} />
 }
 
 export function InstitutionLogo({ id, size = 40, className = '' }: { id: string; size?: number; className?: string }) {
