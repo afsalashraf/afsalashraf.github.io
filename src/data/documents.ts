@@ -1,3 +1,4 @@
+import aiSimplifiedLlm from '../../Documents/ai-simplified-llm.md?raw'
 import aksNimLab from '../../Documents/aks-nim-llm-inference-on-azure.md?raw'
 import azureAgentic from '../../Documents/azure-agentic-ai-platform.md?raw'
 import multiCloudK8s from '../../Documents/multi-cloud-kubernetes-paas.md?raw'
@@ -18,6 +19,18 @@ export type TechDocument = {
 }
 
 export const documents: TechDocument[] = [
+  {
+    slug: 'between-ask-and-answer',
+    title: 'Between Ask and Answer',
+    type: 'Field notes',
+    audience: 'Curious readers',
+    updated: '2026-12-04',
+    tags: ['LLM', 'Tokens', 'Weights', 'Attention', 'Inference'],
+    summary:
+      'A quiet walk from ask to answer — tokens, weights, attention, context window, temperature, and common mix-ups.',
+    file: 'Documents/ai-simplified-llm.md',
+    markdown: aiSimplifiedLlm,
+  },
   {
     slug: 'nvidia-cuda-moat-and-semiconductor-stack',
     title: 'Why NVIDIA Still Leads AI Computing: CUDA, GPUs, and the Chip Supply Chain',

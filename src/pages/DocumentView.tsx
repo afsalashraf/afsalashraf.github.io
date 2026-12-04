@@ -7,6 +7,7 @@ import { AuroraBackground } from '../components/AuroraBackground'
 import { SiteAtmosphere } from '../components/SiteAtmosphere'
 import { BlogComments } from '../components/BlogComments'
 import { BlogCardMark, BlogOrbitGraphic } from '../components/BlogGraphics'
+import { DocGraphic, splitMarkdownWithGraphics } from '../components/blog/DocGraphic'
 import { Footer } from '../components/Footer'
 import { MacWindow } from '../components/MacWindow'
 import { ScrollProgress, Navbar } from '../components/Navbar'
@@ -77,14 +78,21 @@ export function DocumentView() {
 
   if (!doc) return <Navigate to="/blog" replace />
 
-  const html = withHeadingIds(
-    (marked.parse(doc.markdown) as string).replace(/^\s*<h1[\s\S]*?<\/h1>\s*/i, ''),
-  ).replace(/<img /g, '<img loading="eager" decoding="async" class="doc-zoomable" ')
+  const contentParts = splitMarkdownWithGraphics(doc.markdown)
   const related = documents.filter((d) => d.slug !== doc.slug).slice(0, 2)
   const docIndex = Math.max(
     0,
     documents.findIndex((d) => d.slug === doc.slug),
   )
+
+  function renderMarkdownChunk(md: string, stripTitle: boolean) {
+    let raw = marked.parse(md) as string
+    if (stripTitle) raw = raw.replace(/^\s*<h1[\s\S]*?<\/h1>\s*/i, '')
+    return withHeadingIds(raw).replace(
+      /<img /g,
+      '<img loading="eager" decoding="async" class="doc-zoomable" ',
+    )
+  }
 
   return (
     <div className="relative min-h-screen">
@@ -140,8 +148,20 @@ export function DocumentView() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.08 }}
               className="doc-prose doc-prose-wide p-6 sm:p-8 md:p-10"
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
+            >
+              {contentParts.map((part, i) =>
+                part.type === 'graphic' ? (
+                  <DocGraphic key={`g-${part.value}-${i}`} id={part.value} />
+                ) : (
+                  <div
+                    key={`md-${i}`}
+                    dangerouslySetInnerHTML={{
+                      __html: renderMarkdownChunk(part.value, i === 0),
+                    }}
+                  />
+                ),
+              )}
+            </motion.div>
           </MacWindow>
 
           <div className="mb-8">
