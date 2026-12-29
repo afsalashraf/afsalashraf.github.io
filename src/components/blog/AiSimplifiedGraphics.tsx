@@ -5,8 +5,8 @@ const ease = [0.22, 1, 0.36, 1] as const
 
 function Panel({ caption, children }: { caption: string; children: ReactNode }) {
   return (
-    <figure className="not-prose my-8 overflow-hidden rounded-2xl border border-black/[0.08] bg-gradient-to-b from-white to-[#f5f8fc] p-4 sm:p-6 shadow-soft dark:border-white/10 dark:from-[#1c1c1e] dark:to-[#121214]">
-      <figcaption className="mb-5 text-[14px] text-ink-secondary leading-relaxed max-w-2xl">
+    <figure className="not-prose my-8 overflow-hidden rounded-2xl border border-cyan-300/15 bg-[#0A0E17]/70 p-4 sm:p-6">
+      <figcaption className="mb-5 max-w-2xl text-[14px] leading-relaxed text-cyan-100/65">
         {caption}
       </figcaption>
       {children}
@@ -26,19 +26,19 @@ function Box({
   className?: string
 }) {
   const tones = {
-    blue: 'border-mac-blue/30 bg-[#0071e3]/[0.08] text-ink',
-    violet: 'border-[#bf5af2]/30 bg-[#bf5af2]/10 text-ink',
-    mint: 'border-[#00c7be]/30 bg-[#00c7be]/10 text-ink',
-    orange: 'border-[#ff9f0a]/35 bg-[#ff9f0a]/10 text-ink',
-    green: 'border-[#34c759]/35 bg-[#34c759]/10 text-ink',
-    gray: 'border-black/10 bg-white/80 text-ink dark:border-white/15 dark:bg-white/[0.06]',
+    blue: 'border-[#4CC9F0]/35 bg-[#4CC9F0]/10 text-white',
+    violet: 'border-[#7B93FF]/35 bg-[#7B93FF]/10 text-white',
+    mint: 'border-[#2DD4BF]/35 bg-[#2DD4BF]/10 text-white',
+    orange: 'border-[#FF8A4C]/35 bg-[#FF8A4C]/10 text-white',
+    green: 'border-[#76B900]/35 bg-[#76B900]/10 text-white',
+    gray: 'border-cyan-200/20 bg-white/[0.04] text-white',
   }
   return (
     <div
       className={`rounded-xl border px-3 py-2.5 text-center min-w-[7rem] ${tones[tone]} ${className}`}
     >
       <p className="text-[13px] font-semibold leading-snug">{title}</p>
-      {sub && <p className="mt-1 text-[11px] text-ink-secondary leading-snug">{sub}</p>}
+      {sub && <p className="mt-1 text-[11px] leading-snug text-cyan-100/60">{sub}</p>}
     </div>
   )
 }
@@ -47,7 +47,7 @@ function Arrow({ horizontal = true }: { horizontal?: boolean }) {
   const reduce = useReducedMotion()
   return (
     <motion.span
-      className="text-mac-blue/70 font-semibold text-sm px-1"
+      className="px-1 text-sm font-semibold text-[#4CC9F0]/80"
       animate={reduce ? undefined : { opacity: [0.35, 1, 0.35] }}
       transition={{ duration: 1.4, repeat: Infinity }}
       aria-hidden
@@ -60,9 +60,9 @@ function Arrow({ horizontal = true }: { horizontal?: boolean }) {
 function FlowDot() {
   const reduce = useReducedMotion()
   return (
-    <div className="relative h-1.5 flex-1 rounded-full bg-black/[0.06] overflow-hidden dark:bg-white/10">
+    <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
       <motion.span
-        className="absolute top-0 h-full w-8 rounded-full bg-gradient-to-r from-transparent via-mac-blue to-transparent"
+        className="absolute top-0 h-full w-8 rounded-full bg-gradient-to-r from-transparent via-[#4CC9F0] to-transparent"
         animate={reduce ? undefined : { left: ['-20%', '110%'] }}
         transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
       />

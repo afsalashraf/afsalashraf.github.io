@@ -6,7 +6,7 @@ import { navLinks } from '../data/portfolio'
 import { AfsalLogo } from './AfsalLogo'
 import { NavTechTicker } from './NavTechTicker'
 
-const SECTION_IDS = ['about', 'work', 'skills', 'certifications', 'contact'] as const
+const SECTION_IDS = ['architecture', 'telemetry', 'nodes', 'pipelines', 'contact'] as const
 
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll()

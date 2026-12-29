@@ -3,14 +3,9 @@ import { Link, useParams, Navigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, FileText, X, ZoomIn } from 'lucide-react'
 import { marked } from 'marked'
-import { AuroraBackground } from '../components/AuroraBackground'
-import { SiteAtmosphere } from '../components/SiteAtmosphere'
 import { BlogComments } from '../components/BlogComments'
-import { BlogCardMark, BlogOrbitGraphic } from '../components/BlogGraphics'
 import { DocGraphic, splitMarkdownWithGraphics } from '../components/blog/DocGraphic'
-import { Footer } from '../components/Footer'
-import { MacWindow } from '../components/MacWindow'
-import { ScrollProgress, Navbar } from '../components/Navbar'
+import { HudBackground, HudHeader } from '../components/infra/HudChrome'
 import { getDocumentBySlug, documents } from '../data/documents'
 
 marked.setOptions({ gfm: true, breaks: false })
@@ -80,10 +75,6 @@ export function DocumentView() {
 
   const contentParts = splitMarkdownWithGraphics(doc.markdown)
   const related = documents.filter((d) => d.slug !== doc.slug).slice(0, 2)
-  const docIndex = Math.max(
-    0,
-    documents.findIndex((d) => d.slug === doc.slug),
-  )
 
   function renderMarkdownChunk(md: string, stripTitle: boolean) {
     let raw = marked.parse(md) as string
@@ -95,59 +86,56 @@ export function DocumentView() {
   }
 
   return (
-    <div className="relative min-h-screen">
-      <AuroraBackground />
-      <SiteAtmosphere />
-      <ScrollProgress />
-      <Navbar />
-      <main className="relative z-10 pt-20 pb-24">
-        <article className="max-w-6xl mx-auto px-4 sm:px-6">
+    <div className="hud-blog relative min-h-screen overflow-x-clip text-[#d7f7ff]">
+      <HudBackground />
+      <HudHeader />
+      <main className="relative z-10 px-4 py-10 sm:px-6 sm:py-14">
+        <article className="mx-auto max-w-6xl">
           <Link
             to="/blog"
-            className="inline-flex items-center gap-1.5 text-[13px] text-ink-secondary hover:text-mac-blue transition-colors mb-5"
+            className="inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] text-cyan-100/60 hover:text-cyan-200"
+            data-cursor="VIEW"
           >
             <ArrowLeft size={14} />
-            All posts
+            ALL POSTS
           </Link>
 
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-            <MacWindow title={`${doc.slug}.md — Preview`} glow="multi" className="mb-6">
-              <div className="relative overflow-hidden p-7 sm:p-10 min-h-[200px]">
-                <BlogOrbitGraphic />
-                <div className="relative max-w-3xl">
-                  <div className="flex flex-wrap gap-1.5 mb-4">
-                    {doc.tags.map((tag) => (
-                      <span key={tag} className="tag-cyan">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-secondary mb-3">
-                    <FileText size={12} />
-                    {doc.type} · {doc.audience}
-                  </p>
-                  <h1 className="font-display text-3xl md:text-4xl lg:text-[2.75rem] font-bold text-ink tracking-[-0.03em] leading-[1.15]">
-                    {doc.title}
-                  </h1>
-                  <p className="mt-3 text-[13px] font-mono text-ink-secondary">
-                    Updated {formatDate(doc.updated)}
-                  </p>
-                  <p className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-ink-tertiary">
-                    <ZoomIn size={12} />
-                    Click any diagram to enlarge
-                  </p>
-                </div>
-              </div>
-            </MacWindow>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-5 rounded-2xl border border-[#4CC9F0]/25 bg-[#0D1322]/80 p-6 backdrop-blur-xl sm:p-8"
+          >
+            <div className="flex flex-wrap gap-1.5">
+              {doc.tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full border border-[#4CC9F0]/25 bg-[#4CC9F0]/10 px-2.5 py-1 text-[11px] text-[#9be7ff]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <p className="mt-4 inline-flex items-center gap-1.5 text-[11px] tracking-[0.14em] text-cyan-100/55">
+              <FileText size={12} />
+              {doc.type} · {doc.audience}
+            </p>
+            <h1 className="mt-3 font-display text-3xl text-white sm:text-4xl lg:text-[2.75rem] leading-[1.15]">
+              {doc.title}
+            </h1>
+            <p className="mt-3 text-[12px] tracking-[0.12em] text-cyan-100/55">Updated {formatDate(doc.updated)}</p>
+            <p className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-cyan-100/45">
+              <ZoomIn size={12} />
+              Click any diagram to enlarge
+            </p>
           </motion.div>
 
-          <MacWindow title="Content" glow="blue" className="mb-8">
+          <div className="mt-6 rounded-2xl border border-cyan-300/15 bg-[#0D1322]/78 p-5 backdrop-blur-xl sm:p-8">
             <motion.div
               ref={proseRef}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.08 }}
-              className="doc-prose doc-prose-wide p-6 sm:p-8 md:p-10"
+              className="hud-prose doc-prose-wide"
             >
               {contentParts.map((part, i) =>
                 part.type === 'graphic' ? (
@@ -162,45 +150,37 @@ export function DocumentView() {
                 ),
               )}
             </motion.div>
-          </MacWindow>
-
-          <div className="mb-8">
-            <MacWindow title="Comments" glow="mint">
-              <div className="p-5 sm:p-6 md:p-8">
-                <BlogComments slug={doc.slug} />
-              </div>
-            </MacWindow>
           </div>
 
-          <MacWindow title="More writing" glow="mint">
-            <div className="p-5 sm:p-6 space-y-3">
-              {related.map((r, i) => (
+          <div className="mt-6 rounded-2xl border border-cyan-300/15 bg-[#0D1322]/78 p-5 backdrop-blur-xl sm:p-8">
+            <BlogComments slug={doc.slug} />
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-cyan-300/15 bg-[#0D1322]/78 p-5 backdrop-blur-xl sm:p-6">
+            <p className="text-[11px] tracking-[0.18em] text-cyan-100/55">MORE WRITING</p>
+            <div className="mt-4 space-y-3">
+              {related.map((r) => (
                 <Link
                   key={r.slug}
                   to={`/blog/${r.slug}`}
-                  className="flex gap-3.5 items-start rounded-2xl border border-black/[0.04] bg-white/50 p-3.5 hover:border-mac-blue/20 hover:bg-white transition-colors group dark:border-white/[0.06] dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
+                  className="block rounded-2xl border border-cyan-300/15 bg-[#0A0E17]/55 p-4 transition-colors hover:border-[#4CC9F0]/35"
+                  data-cursor="VIEW"
                 >
-                  <BlogCardMark seed={docIndex + i + 1} />
-                  <div className="min-w-0">
-                    <h3 className="font-display text-[15px] font-semibold text-ink group-hover:text-mac-blue transition-colors leading-snug">
-                      {r.title}
-                    </h3>
-                    <p className="mt-1 text-[12px] text-ink-secondary">
-                      {r.type} · {r.tags.slice(0, 3).join(' · ')}
-                    </p>
-                  </div>
+                  <h3 className="font-display text-[15px] text-white">{r.title}</h3>
+                  <p className="mt-1 text-[12px] text-cyan-100/55">
+                    {r.type} · {r.tags.slice(0, 3).join(' · ')}
+                  </p>
                 </Link>
               ))}
             </div>
-          </MacWindow>
+          </div>
         </article>
       </main>
-      <Footer />
 
       <AnimatePresence>
         {lightbox && (
           <motion.div
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 md:p-8"
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm md:p-8"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -211,7 +191,7 @@ export function DocumentView() {
           >
             <button
               type="button"
-              className="absolute top-4 right-4 md:top-6 md:right-6 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+              className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 md:top-6 md:right-6"
               onClick={() => setLightbox(null)}
               aria-label="Close"
             >
@@ -220,7 +200,7 @@ export function DocumentView() {
             <motion.img
               src={lightbox.src}
               alt={lightbox.alt}
-              className="max-w-[min(96vw,1400px)] max-h-[88vh] w-auto h-auto object-contain rounded-xl border border-white/10 shadow-2xl"
+              className="max-h-[88vh] max-w-[min(96vw,1400px)] rounded-xl border border-white/10 object-contain shadow-2xl"
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}

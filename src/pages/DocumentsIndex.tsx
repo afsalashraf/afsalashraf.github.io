@@ -1,14 +1,11 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, FileText } from 'lucide-react'
-import { AuroraBackground } from '../components/AuroraBackground'
-import { BlogCardMark, BlogOrbitGraphic } from '../components/BlogGraphics'
-import { Footer } from '../components/Footer'
-import { MacWindow } from '../components/MacWindow'
-import { ScrollProgress, Navbar } from '../components/Navbar'
-import { SiteAtmosphere } from '../components/SiteAtmosphere'
+import { HudBackground, HudHeader } from '../components/infra/HudChrome'
 import { documents } from '../data/documents'
 import { profile } from '../data/portfolio'
+
+const ACCENTS = ['#4CC9F0', '#A8E05A', '#7B93FF', '#FF8A4C', '#2DD4BF', '#E4C36A', '#76B900']
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', {
@@ -19,87 +16,82 @@ function formatDate(iso: string) {
 
 export function DocumentsIndex() {
   return (
-    <div className="relative min-h-screen">
-      <AuroraBackground />
-      <SiteAtmosphere />
-      <ScrollProgress />
-      <Navbar />
-      <main className="relative z-10 pt-20 pb-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
-            <MacWindow title="Blog — Library.app" glow="multi" className="mb-6 overflow-hidden">
-              <div className="relative min-h-[200px] sm:min-h-[240px] p-8 sm:p-11">
-                <BlogOrbitGraphic />
-                <div className="relative max-w-xl">
-                  <p className="section-label mb-3">Writing</p>
-                  <h1 className="font-display text-4xl md:text-5xl font-bold tracking-[-0.03em] text-ink">
-                    Blog
-                  </h1>
-                  <p className="mt-4 text-ink-secondary text-[16px] md:text-[17px] leading-relaxed">
-                    Architecture references and platform playbooks — from {profile.name}.
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    <span className="hud-chip">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#34c759]" />
-                      {documents.length} posts
-                    </span>
-                    <span className="hud-chip">AI · Cloud · Platforms</span>
-                  </div>
-                </div>
-              </div>
-            </MacWindow>
+    <div className="hud-blog relative min-h-screen overflow-x-clip text-[#d7f7ff]">
+      <HudBackground />
+      <HudHeader />
+      <main className="relative z-10 px-4 py-10 sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-6xl">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+            <p className="text-[11px] tracking-[0.22em] text-cyan-100/60">LABS // WRITING</p>
+            <h1 className="mt-3 font-display text-4xl text-white sm:text-5xl">Blog</h1>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-cyan-100/65">
+              Architecture references and platform playbooks — from {profile.name}.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <span className="rounded-full border border-[#4CC9F0]/30 bg-[#4CC9F0]/10 px-3 py-1 text-[11px] tracking-[0.14em] text-[#9be7ff]">
+                {documents.length} POSTS
+              </span>
+              <span className="rounded-full border border-[#76B900]/30 bg-[#76B900]/10 px-3 py-1 text-[11px] tracking-[0.14em] text-[#b6f26a]">
+                AI · CLOUD · PLATFORMS
+              </span>
+            </div>
           </motion.div>
 
-          <div className="space-y-3">
-            {documents.map((doc, i) => (
-              <motion.article
-                key={doc.slug}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.05 + i * 0.05 }}
-              >
-                <MacWindow title={`${doc.type}.md`} glow={i % 2 === 0 ? 'blue' : 'mint'}>
-                  <Link to={`/blog/${doc.slug}`} className="group block p-5 sm:p-6 md:p-7">
-                    <div className="flex gap-4 sm:gap-5 items-start">
-                      <BlogCardMark seed={i} />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono text-ink-secondary mb-2">
-                          <span className="inline-flex items-center gap-1.5 text-mac-blue">
-                            <FileText size={11} />
-                            {doc.type}
+          <div className="mt-10 grid gap-4">
+            {documents.map((doc, i) => {
+              const accent = ACCENTS[i % ACCENTS.length]
+              return (
+                <motion.article
+                  key={doc.slug}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 + i * 0.05 }}
+                >
+                  <Link
+                    to={`/blog/${doc.slug}`}
+                    className="group block rounded-2xl border bg-[#0D1322]/78 p-5 backdrop-blur-xl transition duration-300 hover:-translate-y-1 sm:p-6"
+                    style={{
+                      borderColor: `${accent}40`,
+                      boxShadow: `inset 0 1px 0 ${accent}55, 0 16px 36px rgba(0,0,0,0.22)`,
+                    }}
+                    data-cursor="VIEW"
+                  >
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] tracking-[0.14em] text-cyan-100/55">
+                      <span className="inline-flex items-center gap-1.5" style={{ color: accent }}>
+                        <FileText size={12} />
+                        {doc.type}
+                      </span>
+                      <span>·</span>
+                      <time dateTime={doc.updated}>{formatDate(doc.updated)}</time>
+                    </div>
+                    <h2 className="mt-3 font-display text-2xl text-white transition-colors group-hover:text-[#9be7ff]">
+                      {doc.title}
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-cyan-100/65">{doc.summary}</p>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {doc.tags.slice(0, 4).map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border px-2.5 py-1 text-[11px]"
+                            style={{ borderColor: `${accent}33`, background: `${accent}14`, color: '#e8f7ff' }}
+                          >
+                            {tag}
                           </span>
-                          <span className="text-ink-muted">·</span>
-                          <time dateTime={doc.updated}>{formatDate(doc.updated)}</time>
-                        </div>
-                        <h2 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-[-0.02em] group-hover:text-mac-blue transition-colors leading-snug">
-                          {doc.title}
-                        </h2>
-                        <p className="mt-2 text-ink-secondary text-[14px] sm:text-[15px] leading-relaxed line-clamp-2">
-                          {doc.summary}
-                        </p>
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex flex-wrap gap-1.5">
-                            {doc.tags.slice(0, 4).map((tag) => (
-                              <span key={tag} className="tag-violet">
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                          <span className="inline-flex items-center gap-1 text-[13px] font-medium text-mac-blue">
-                            Read
-                            <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                          </span>
-                        </div>
+                        ))}
                       </div>
+                      <span className="inline-flex items-center gap-1 text-[11px] tracking-[0.16em]" style={{ color: accent }}>
+                        READ
+                        <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </span>
                     </div>
                   </Link>
-                </MacWindow>
-              </motion.article>
-            ))}
+                </motion.article>
+              )
+            })}
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   )
 }

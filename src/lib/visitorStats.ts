@@ -7,7 +7,7 @@ import { API_BASE } from './apiBase'
 const NAMESPACE = 'afsalashraf-com'
 const TOTAL_KEY = 'visits'
 const ABACUS = 'https://abacus.jasoncameron.dev'
-const CACHE_KEY = 'afsal_visitor_stats_v1'
+const CACHE_KEY = 'afsal_visitor_stats_v2'
 const SESSION_KEY = 'afsal_visitor_hit_v1'
 const KNOWN_KEY = 'afsal_visitor_countries_v1'
 
@@ -41,20 +41,53 @@ export type CountryStat = {
   count: number
 }
 
+export type RecentVisit = {
+  at: string
+  country: string
+  countryName: string
+  flag: string
+  region: string
+  regionCode: string
+  city: string
+  isp: string
+}
+
 export type VisitorStats = {
   total: number
   countries: CountryStat[]
+  recent: RecentVisit[]
   updatedAt: number
 }
 
-function flagEmoji(code: string) {
+type DetectedPlace = {
+  country: string
+  region: string
+  regionCode: string
+  city: string
+  isp: string
+}
+
+export function flagEmoji(code: string) {
   const cc = code.toUpperCase()
   if (!/^[A-Z]{2}$/.test(cc)) return '🌐'
   return [...cc].map((c) => String.fromCodePoint(127397 + c.charCodeAt(0))).join('')
 }
 
-function countryName(code: string) {
-  return COUNTRY_NAMES[code.toUpperCase()] ?? code.toUpperCase()
+export function countryName(code: string) {
+  const cc = code.toUpperCase()
+  if (COUNTRY_NAMES[cc]) return COUNTRY_NAMES[cc]
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) ?? cc
+  } catch {
+    return cc
+  }
+}
+
+export function formatVisitPlace(visit: RecentVisit) {
+  if (visit.country === 'US') {
+    return [visit.city, visit.region || visit.regionCode].filter(Boolean).join(', ') || visit.countryName
+  }
+  return [visit.city, visit.region].filter((part, i, arr) => part && arr.indexOf(part) === i).join(', ') || visit.countryName
 }
 
 function isLocalHost() {
@@ -66,7 +99,8 @@ function readCache(): VisitorStats | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY)
     if (!raw) return null
-    return JSON.parse(raw) as VisitorStats
+    const parsed = JSON.parse(raw) as VisitorStats
+    return { ...parsed, recent: parsed.recent ?? [] }
   } catch {
     return null
   }
@@ -112,30 +146,76 @@ function toCountryStat(code: string, count: number): CountryStat {
   }
 }
 
+function toRecentVisit(raw: {
+  at?: string
+  country?: string
+  region?: string
+  regionCode?: string
+  city?: string
+  isp?: string
+}): RecentVisit | null {
+  const country = String(raw.country || 'XX').toUpperCase()
+  if (!/^[A-Z]{2}$/.test(country) || country === 'XX') return null
+  return {
+    at: raw.at || '',
+    country,
+    countryName: countryName(country),
+    flag: flagEmoji(country),
+    region: String(raw.region || ''),
+    regionCode: String(raw.regionCode || ''),
+    city: String(raw.city || ''),
+    isp: String(raw.isp || ''),
+  }
+}
+
 function normalizeWorkerStats(data: {
   total?: number
   countries?: Array<{ code: string; count: number }>
+  recent?: Array<{
+    at?: string
+    country?: string
+    region?: string
+    regionCode?: string
+    city?: string
+    isp?: string
+  }>
 }): VisitorStats {
   const countries = (data.countries ?? [])
     .map((c) => toCountryStat(c.code, Number(c.count) || 0))
     .filter((c) => c.count > 0)
     .sort((a, b) => b.count - a.count)
+  const recent = (data.recent ?? []).map(toRecentVisit).filter((v): v is RecentVisit => Boolean(v))
   return {
     total: Number(data.total) || 0,
     countries,
+    recent,
     updatedAt: Date.now(),
   }
 }
 
-async function detectCountry(): Promise<string> {
+async function detectPlace(): Promise<DetectedPlace> {
+  const empty = { country: 'XX', region: '', regionCode: '', city: '', isp: '' }
   try {
     const res = await fetch('https://ipwho.is/', { mode: 'cors', cache: 'no-store' })
-    if (!res.ok) return 'XX'
-    const data = (await res.json()) as { success?: boolean; country_code?: string }
-    if (!data.success || !data.country_code) return 'XX'
-    return data.country_code.toUpperCase()
+    if (!res.ok) return empty
+    const data = (await res.json()) as {
+      success?: boolean
+      country_code?: string
+      region?: string
+      region_code?: string
+      city?: string
+      connection?: { isp?: string; org?: string }
+    }
+    if (!data.success || !data.country_code) return empty
+    return {
+      country: data.country_code.toUpperCase(),
+      region: data.region || '',
+      regionCode: data.region_code || '',
+      city: data.city || '',
+      isp: data.connection?.isp || data.connection?.org || '',
+    }
   } catch {
-    return 'XX'
+    return empty
   }
 }
 
@@ -147,13 +227,19 @@ async function workerGetStats(): Promise<VisitorStats> {
   return normalizeWorkerStats(await res.json())
 }
 
-async function workerHit(country: string): Promise<VisitorStats> {
+async function workerHit(place: DetectedPlace): Promise<VisitorStats> {
   const res = await fetch(`${WORKER_URL}/hit`, {
     method: 'POST',
     mode: 'cors',
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ country: country === 'XX' ? undefined : country }),
+    body: JSON.stringify({
+      country: place.country === 'XX' ? undefined : place.country,
+      region: place.region || undefined,
+      regionCode: place.regionCode || undefined,
+      city: place.city || undefined,
+      isp: place.isp || undefined,
+    }),
   })
   if (!res.ok) throw new Error('worker hit failed')
   return normalizeWorkerStats(await res.json())
@@ -177,6 +263,7 @@ async function abacusHit(key: string): Promise<number> {
     mode: 'cors',
     cache: 'no-store',
   })
+  if (res.status === 404) return 0
   if (!res.ok) throw new Error(`hit ${key} failed`)
   const data = (await res.json()) as { value?: number }
   return typeof data.value === 'number' ? data.value : 0
@@ -230,7 +317,7 @@ async function abacusTrackAndLoad(skipHit: boolean, country: string): Promise<Vi
     new Set([...WATCH_COUNTRIES, ...readKnownCountries(), country].filter((c) => c !== 'XX')),
   )
   const countries = await fetchCountryCountsBatched(codes)
-  return { total, countries, updatedAt: Date.now() }
+  return { total, countries, recent: cached?.recent ?? [], updatedAt: Date.now() }
 }
 
 async function abacusRefresh(): Promise<VisitorStats> {
@@ -248,7 +335,7 @@ async function abacusRefresh(): Promise<VisitorStats> {
   } catch {
     /* keep */
   }
-  return { total, countries, updatedAt: Date.now() }
+  return { total, countries, recent: cached?.recent ?? [], updatedAt: Date.now() }
 }
 
 /* ── Public API ────────────────────────────────────────────────────── */
@@ -262,28 +349,28 @@ export async function trackAndLoadVisitorStats(): Promise<VisitorStats> {
   const alreadyHit = sessionStorage.getItem(SESSION_KEY) === '1'
   const skipHit = isLocalHost() || alreadyHit
 
-  let country = 'XX'
+  let place: DetectedPlace = { country: 'XX', region: '', regionCode: '', city: '', isp: '' }
   try {
-    country = await detectCountry()
-    if (country !== 'XX') rememberCountry(country)
+    place = await detectPlace()
+    if (place.country !== 'XX') rememberCountry(place.country)
   } catch {
     /* optional */
   }
 
   try {
     if (WORKER_URL) {
-      const stats = skipHit ? await workerGetStats() : await workerHit(country)
+      const stats = skipHit ? await workerGetStats() : await workerHit(place)
       if (!skipHit) sessionStorage.setItem(SESSION_KEY, '1')
       writeCache(stats)
       return stats
     }
 
-    const stats = await abacusTrackAndLoad(skipHit, country)
+    const stats = await abacusTrackAndLoad(skipHit, place.country)
     if (!skipHit) sessionStorage.setItem(SESSION_KEY, '1')
     writeCache(stats)
     return stats
   } catch {
-    return cached ?? { total: 0, countries: [], updatedAt: Date.now() }
+    return cached ?? { total: 0, countries: [], recent: [], updatedAt: Date.now() }
   }
 }
 
@@ -299,6 +386,6 @@ export async function refreshVisitorStats(): Promise<VisitorStats> {
     writeCache(stats)
     return stats
   } catch {
-    return cached ?? { total: 0, countries: [], updatedAt: Date.now() }
+    return cached ?? { total: 0, countries: [], recent: [], updatedAt: Date.now() }
   }
 }

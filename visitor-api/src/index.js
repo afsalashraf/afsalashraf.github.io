@@ -66,17 +66,52 @@ function publicComments(list) {
   }))
 }
 
+const RECENT_KEEP = 50
+
+function publicRecent(list) {
+  return (Array.isArray(list) ? list : []).slice(0, RECENT_KEEP).map((v) => ({
+    at: v.at,
+    country: normalizeCountry(v.country),
+    region: trimStr(v.region, 80),
+    regionCode: trimStr(v.regionCode, 8),
+    city: trimStr(v.city, 80),
+    isp: trimStr(v.isp, 120),
+  }))
+}
+
+function visitFromRequest(request, body) {
+  const cf = request.cf || {}
+  const country = normalizeCountry(cf.country || body?.country || 'XX')
+  return {
+    at: new Date().toISOString(),
+    country,
+    region: trimStr(cf.region || body?.region, 80),
+    regionCode: trimStr(cf.regionCode || body?.regionCode, 8),
+    city: trimStr(cf.city || body?.city, 80),
+    isp: trimStr(cf.asOrganization || body?.isp, 120),
+  }
+}
+
+function statsPayload(stats) {
+  const countries = Object.entries(stats.countries)
+    .map(([code, count]) => ({ code, count: Number(count) || 0 }))
+    .filter((c) => c.count > 0)
+    .sort((a, b) => b.count - a.count)
+  return { total: stats.total, countries, recent: publicRecent(stats.recent) }
+}
+
 async function readStats(env) {
   const raw = await env.VISITORS.get(STATS_KEY)
-  if (!raw) return { total: 0, countries: {} }
+  if (!raw) return { total: 0, countries: {}, recent: [] }
   try {
     const parsed = JSON.parse(raw)
     return {
       total: Number(parsed.total) || 0,
       countries: parsed.countries && typeof parsed.countries === 'object' ? parsed.countries : {},
+      recent: Array.isArray(parsed.recent) ? parsed.recent : [],
     }
   } catch {
-    return { total: 0, countries: {} }
+    return { total: 0, countries: {}, recent: [] }
   }
 }
 
@@ -109,37 +144,26 @@ export default {
 
     if (url.pathname === '/stats' && request.method === 'GET') {
       const stats = await readStats(env)
-      const countries = Object.entries(stats.countries)
-        .map(([code, count]) => ({ code, count: Number(count) || 0 }))
-        .filter((c) => c.count > 0)
-        .sort((a, b) => b.count - a.count)
-      return json({ total: stats.total, countries })
+      return json(statsPayload(stats))
     }
 
     if (url.pathname === '/hit' && request.method === 'POST') {
-      let bodyCountry = null
+      let body = {}
       try {
-        const body = await request.json()
-        bodyCountry = body?.country
+        body = await request.json()
       } catch {
         /* empty body ok */
       }
 
-      const cfCountry = request.cf?.country
-      const country = normalizeCountry(bodyCountry || cfCountry || 'XX')
+      const visit = visitFromRequest(request, body)
       const stats = await readStats(env)
       stats.total += 1
-      if (country !== 'XX') {
-        stats.countries[country] = (Number(stats.countries[country]) || 0) + 1
+      if (visit.country !== 'XX') {
+        stats.countries[visit.country] = (Number(stats.countries[visit.country]) || 0) + 1
       }
+      stats.recent = [visit, ...(Array.isArray(stats.recent) ? stats.recent : [])].slice(0, RECENT_KEEP)
       await writeStats(env, stats)
-
-      const countries = Object.entries(stats.countries)
-        .map(([code, count]) => ({ code, count: Number(count) || 0 }))
-        .filter((c) => c.count > 0)
-        .sort((a, b) => b.count - a.count)
-
-      return json({ total: stats.total, countries })
+      return json(statsPayload(stats))
     }
 
     if (url.pathname === '/comments' && request.method === 'GET') {

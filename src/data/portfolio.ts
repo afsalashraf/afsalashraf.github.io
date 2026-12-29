@@ -45,6 +45,76 @@ export const stats = [
   { value: '$2M+', label: 'Cloud Cost Savings', icon: 'trending' },
 ]
 
+export const cloudPlatformNotes = [
+  {
+    id: 'landing',
+    kicker: 'CLOUD ARCHITECT',
+    title: 'Landing zones before workloads.',
+    note: 'Identity, networking, policy, and regional residency come first. Azure Citadel and landing-zone patterns keep banking AI on a governed foundation, then AKS and GPU pools sit on top.',
+  },
+  {
+    id: 'paas',
+    kicker: 'PLATFORM ENGINEER',
+    title: 'The platform is the product.',
+    note: 'Golden paths, Terraform modules, GitOps, and self-service PaaS let thousands of engineers consume cloud without rebuilding it. Kubernetes, Helm, and policy as code keep the path repeatable.',
+  },
+  {
+    id: 'ops',
+    kicker: 'CLOUD + PLATFORM',
+    title: 'Ship with observability and cost control.',
+    note: 'DevSecOps pipelines, Prometheus, Grafana, and FinOps reviews sit in the same loop as delivery. Architecture reviews at Walmart scale returned $2M+ in cloud savings.',
+  },
+]
+
+export const nvidiaFactory = [
+  { id: 'factory', name: 'AI Factory', note: 'The full NVIDIA design for turning GPU infrastructure into a production system for training and inference.' },
+  { id: 'dgx', name: 'DGX / HGX', note: 'Accelerated systems that form the compute floor of an enterprise AI factory.' },
+  { id: 'bcm', name: 'Base Command', note: 'Cluster manager for provisioning, scheduling, and operating multi-node NVIDIA systems.' },
+  { id: 'mission', name: 'Mission Control', note: 'Operations layer for bringing up, monitoring, and keeping an AI factory healthy.' },
+  { id: 'workbench', name: 'AI Workbench', note: 'Developer workspace for building, testing, and moving models onto factory infrastructure.' },
+  { id: 'spectrum', name: 'Spectrum-X', note: 'Ethernet fabric tuned for AI traffic, with congestion control across GPU nodes.' },
+  { id: 'quantum', name: 'Quantum InfiniBand', note: 'Low-latency interconnect for tightly coupled training and high-throughput inference.' },
+  { id: 'bluefield', name: 'BlueField DPU', note: 'Data-plane offload for isolation, networking, and storage on factory nodes.' },
+]
+
+export const nvidiaStack = [
+  { id: 'cuda', name: 'CUDA', note: 'The software bridge that makes NVIDIA GPUs programmable for training and inference.' },
+  { id: 'enterprise', name: 'NVIDIA AI Enterprise', note: 'Supported AI runtime for enterprise clusters, used on multi-tenant GPU platforms.' },
+  { id: 'operator', name: 'GPU Operator', note: 'Kubernetes operators that install drivers, device plugins, and GPU health checks.' },
+  { id: 'netop', name: 'Network Operator', note: 'Installs and manages NVIDIA networking drivers, RDMA, and SR-IOV on the cluster.' },
+  { id: 'nim', name: 'NIM', note: 'Packaged inference microservices for production model serving.' },
+  { id: 'nemo', name: 'NeMo', note: 'Framework path for customizing and evaluating generative models.' },
+  { id: 'triton', name: 'Triton', note: 'Inference server for concurrent models, batching, and GPU utilization.' },
+  { id: 'trt', name: 'TensorRT-LLM', note: 'Optimized LLM runtime for low-latency, high-throughput serving.' },
+  { id: 'nvlink', name: 'NVLink / H100', note: 'GPU fabric that turns 8x H100 nodes into one high-bandwidth compute mesh.' },
+  { id: 'runai', name: 'Run:ai', note: 'GPU orchestration that pools accelerators and keeps factory utilization high.' },
+]
+
+export const unboxLogs = [
+  {
+    id: 'cloud',
+    title: 'UNBOX // CLOUD PLATFORM',
+    lines: [
+      '[ok] landing-zone.ready  UAE region',
+      '[ok] aks.gpu-pool  operator online',
+      '[ok] terraform.modules  golden path',
+      '[ok] gitops.sync  policy enforced',
+      '[..] sovereign.inference  Core42 Compass',
+    ],
+  },
+  {
+    id: 'nvidia',
+    title: 'UNBOX // NVIDIA STACK',
+    lines: [
+      '[ok] cuda.runtime  12.x',
+      '[ok] h100.nvlink  8x mesh 900 GB/s',
+      '[ok] nim.serve  model packaged',
+      '[ok] triton.batch  gpu util 89%',
+      '[..] tensorrt-llm  decode warm',
+    ],
+  },
+]
+
 export const about = [
   'Cloud Architect & AI Platform Engineer with 14+ years designing enterprise-scale Azure cloud, AI/ML, and cloud-native platforms across GCP and hybrid environments.',
   'Specialized in Generative AI, Agentic AI, RAG, MLOps, Kubernetes, Platform Engineering, and DevSecOps — with hands-on experience across Microsoft Foundry, Azure OpenAI, Azure ML, and the NVIDIA AI stack (Enterprise, NIM, NeMo, Triton).',
@@ -176,31 +246,53 @@ export const experience = [
   },
 ]
 
+export const hudPalette = {
+  ice: '#4CC9F0',
+  nvidia: '#76B900',
+  lime: '#A8E05A',
+  indigo: '#7B93FF',
+  coral: '#FF8A4C',
+  teal: '#2DD4BF',
+  gold: '#E4C36A',
+  bronze: '#D4A574',
+} as const
+
 export const skillGroups = [
   {
     title: 'Cloud & AI Platforms',
     icon: 'cloud',
+    accent: '#4CC9F0',
     skills: ['Microsoft Azure', 'Azure Citadel', 'Microsoft Foundry', 'Azure OpenAI', 'GCP / Vertex AI', 'AWS', 'Core42 Compass'],
   },
   {
     title: 'AI / Generative AI',
     icon: 'brain',
+    accent: '#A8E05A',
     skills: ['Agentic AI', 'RAG', 'MLOps', 'Model Serving', 'NVIDIA AI Enterprise', 'NIM / NeMo / Triton', 'TensorRT-LLM'],
   },
   {
     title: 'Platform Engineering',
     icon: 'layers',
+    accent: '#7B93FF',
     skills: ['Kubernetes', 'AKS / GKE / OpenShift', 'Docker', 'Terraform', 'Helm', 'Platform Engineering', 'IaC'],
   },
   {
     title: 'DevOps & Automation',
     icon: 'git',
+    accent: '#FF8A4C',
     skills: ['GitHub Actions', 'Azure DevOps', 'DevSecOps', 'PowerShell', 'Python', 'Go', 'Concord'],
   },
   {
     title: 'Data & Observability',
     icon: 'chart',
+    accent: '#2DD4BF',
     skills: ['BigQuery', 'Dataflow', 'Azure IoT Hub', 'Prometheus', 'Grafana', 'Log Analytics'],
+  },
+  {
+    title: 'Security & Governance',
+    icon: 'shield',
+    accent: '#E4C36A',
+    skills: ['AI Governance', 'Azure Policy', 'Entra ID', 'Key Vault', 'Private Endpoints', 'RBAC', 'Landing Zone Controls'],
   },
 ]
 
@@ -252,6 +344,58 @@ export const floatingTech = [
   { id: 'foundry', label: 'Foundry', logo: 'microsoft', size: 40 },
 ]
 
+export const clusterNodes = [
+  {
+    id: 'nvidia',
+    label: 'NVIDIA AI Factory',
+    kicker: 'NVIDIA ENTERPRISE',
+    accent: '#76B900',
+    place: 'left-[66%] top-[34%]',
+    labPlace: 'left-[66%] top-[40%]',
+    icons: [{ id: 'nvidia', label: 'NVIDIA', logo: 'nvidia' }],
+  },
+  {
+    id: 'cloud',
+    label: 'Azure + GCP',
+    kicker: 'MULTI-CLOUD',
+    accent: '#4CC9F0',
+    place: 'left-[32%] top-[36%]',
+    labPlace: 'left-[38%] top-[36%]',
+    icons: [
+      { id: 'azure', label: 'Azure', logo: 'azure' },
+      { id: 'gcp', label: 'GCP', logo: 'google' },
+    ],
+  },
+  {
+    id: 'k8s',
+    label: 'Kubernetes',
+    kicker: 'PLATFORM',
+    accent: '#7B93FF',
+    place: 'left-[72%] top-[58%]',
+    labPlace: 'left-[68%] top-[62%]',
+    icons: [{ id: 'k8s', label: 'Kubernetes', logo: 'kubernetes' }],
+  },
+  {
+    id: 'devops',
+    label: 'DevOps & MLOps',
+    kicker: 'DELIVERY',
+    accent: '#FF8A4C',
+    place: 'left-[26%] top-[58%]',
+    labPlace: 'left-[36%] top-[64%]',
+    icons: [
+      { id: 'github', label: 'GitHub', logo: 'github' },
+      { id: 'terraform', label: 'Terraform', logo: 'terraform' },
+      { id: 'docker', label: 'Docker', logo: 'docker' },
+    ],
+  },
+] as const
+
+export const genericTech = [
+  { id: 'python', label: 'Python', logo: 'python' },
+  { id: 'openai', label: 'OpenAI', logo: 'openai' },
+  { id: 'foundry', label: 'Foundry', logo: 'microsoft' },
+]
+
 export const education = [
   {
     degree: 'Masters in Information Technology',
@@ -268,10 +412,10 @@ export const education = [
 ]
 
 export const navLinks = [
-  { href: '#about', label: 'About' },
-  { href: '#work', label: 'Work' },
-  { href: '#skills', label: 'Skills' },
-  { href: '#certifications', label: 'Certs' },
-  { href: '/blog', label: 'Blog' },
+  { href: '#architecture', label: 'Architecture' },
+  { href: '#telemetry', label: 'Telemetry' },
+  { href: '#nodes', label: 'Nodes' },
+  { href: '#pipelines', label: 'Pipelines' },
+  { href: '/blog', label: 'Labs' },
   { href: '#contact', label: 'Contact' },
 ]

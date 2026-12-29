@@ -149,12 +149,12 @@ export function BlogComments({ slug }: { slug: string }) {
 
   return (
     <section className="max-w-3xl">
-      <div className="flex items-center justify-between gap-3 mb-6">
+      <div className="mb-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <MessageSquare size={16} className="text-apple-blue" />
-          <h2 className="font-display text-xl font-semibold text-ink">
+          <MessageSquare size={16} className="text-[#4CC9F0]" />
+          <h2 className="font-display text-xl font-semibold text-white">
             Comments
-            <span className="ml-2 text-sm font-mono font-normal text-ink-secondary">
+            <span className="ml-2 font-mono text-sm font-normal text-cyan-100/55">
               {comments.length}
             </span>
           </h2>
@@ -162,7 +162,7 @@ export function BlogComments({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={() => setShowAdmin((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-apple-blue transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-cyan-100/60 transition-colors hover:text-[#4CC9F0]"
         >
           <Shield size={12} />
           {adminUnlocked ? 'Author' : 'Author tools'}
@@ -170,34 +170,34 @@ export function BlogComments({ slug }: { slug: string }) {
       </div>
 
       {showAdmin && (
-        <div className="mb-6 rounded-xl border border-black/[0.08] bg-soft p-4">
+        <div className="mb-6 rounded-xl border border-cyan-300/15 bg-[#0A0E17]/70 p-4">
           {adminUnlocked ? (
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-ink-tertiary">
+              <p className="text-sm text-cyan-100/70">
                 Signed in as author — you can reply to comments.
               </p>
               <button
                 type="button"
                 onClick={lockAdmin}
-                className="text-xs text-ink-secondary hover:text-ink"
+                className="text-xs text-cyan-100/60 hover:text-white"
               >
                 Lock
               </button>
             </div>
           ) : (
             <form onSubmit={unlockAdmin} className="space-y-3">
-              <p className="text-sm text-ink-secondary">
+              <p className="text-sm text-cyan-100/65">
                 Enter your author key to reply as {profile.name}.
               </p>
-              <div className="flex flex-col sm:flex-row gap-2">
+              <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   type="password"
                   value={adminKey}
                   onChange={(e) => setAdminKeyState(e.target.value)}
                   placeholder="Author key"
-                  className="flex-1 rounded-lg border border-black/[0.1] bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted outline-none focus:border-apple-blue/40 dark:border-white/10 dark:bg-soft"
+                  className="flex-1 rounded-lg border border-cyan-300/20 bg-[#0A0E17] px-3 py-2 text-sm text-white outline-none placeholder:text-cyan-100/35 focus:border-[#4CC9F0]/50"
                 />
-                <button type="submit" className="btn-primary !px-4 !py-2 text-sm">
+                <button type="submit" className="rounded-md border border-[#4CC9F0]/40 bg-[#4CC9F0]/10 px-4 py-2 text-sm text-[#9be7ff]">
                   Unlock
                 </button>
               </div>
@@ -216,7 +216,7 @@ export function BlogComments({ slug }: { slug: string }) {
               placeholder="Your name"
               required
               maxLength={80}
-              className="rounded-lg border border-black/[0.1] bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted outline-none focus:border-apple-blue/40 dark:border-white/10 dark:bg-soft"
+              className="rounded-lg border border-cyan-300/20 bg-[#0A0E17] px-3 py-2.5 text-sm text-white outline-none placeholder:text-cyan-100/35 focus:border-[#4CC9F0]/50"
             />
             <input
               type="email"
@@ -225,19 +225,19 @@ export function BlogComments({ slug }: { slug: string }) {
               placeholder="Email"
               required
               maxLength={120}
-              className="rounded-lg border border-black/[0.1] bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted outline-none focus:border-apple-blue/40 dark:border-white/10 dark:bg-soft"
+              className="rounded-lg border border-cyan-300/20 bg-[#0A0E17] px-3 py-2.5 text-sm text-white outline-none placeholder:text-cyan-100/35 focus:border-[#4CC9F0]/50"
             />
           </div>
         )}
 
         {userProfile && !editingProfile && (
-          <p className="text-xs text-ink-secondary">
-            Commenting as <span className="text-ink-tertiary">{userProfile.name}</span>
+          <p className="text-xs text-cyan-100/60">
+            Commenting as <span className="text-cyan-100/80">{userProfile.name}</span>
             {' · '}
             <button
               type="button"
               onClick={() => setEditingProfile(true)}
-              className="text-apple-blue hover:underline"
+              className="text-[#4CC9F0] hover:underline"
             >
               Change name / email
             </button>
@@ -251,7 +251,7 @@ export function BlogComments({ slug }: { slug: string }) {
           required
           rows={4}
           maxLength={2000}
-          className="w-full rounded-lg border border-black/[0.1] bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-muted outline-none focus:border-apple-blue/40 resize-y dark:border-white/10 dark:bg-soft"
+          className="w-full resize-y rounded-lg border border-cyan-300/20 bg-[#0A0E17] px-3 py-2.5 text-sm text-white outline-none placeholder:text-cyan-100/35 focus:border-[#4CC9F0]/50"
         />
 
         {error && <p className="text-sm text-rose-400">{error}</p>}
@@ -259,24 +259,24 @@ export function BlogComments({ slug }: { slug: string }) {
         <button
           type="submit"
           disabled={submitting}
-          className="btn-primary !px-5 !py-2.5 text-sm disabled:opacity-60"
+          className="rounded-md border border-[#00FF66]/40 bg-[#00FF66]/10 px-5 py-2.5 text-sm text-[#00FF66] disabled:opacity-60"
         >
           {submitting ? 'Posting…' : 'Post comment'}
         </button>
       </form>
 
       {loading ? (
-        <p className="text-sm text-ink-secondary">Loading comments…</p>
+        <p className="text-sm text-cyan-100/60">Loading comments…</p>
       ) : comments.length === 0 ? (
-        <p className="text-sm text-ink-secondary">No comments yet — start the discussion.</p>
+        <p className="text-sm text-cyan-100/60">No comments yet — start the discussion.</p>
       ) : (
         <ul className="space-y-6">
           {comments.map((c) => (
-            <li key={c.id} className="rounded-xl border border-black/[0.06] bg-soft p-4 md:p-5">
+            <li key={c.id} className="rounded-xl border border-cyan-300/15 bg-[#0A0E17]/70 p-4 md:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-medium text-ink">{c.name}</p>
-                  <p className="text-[11px] font-mono text-ink-secondary mt-0.5">
+                  <p className="text-sm font-medium text-white">{c.name}</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-cyan-100/50">
                     {formatWhen(c.createdAt)}
                   </p>
                 </div>
@@ -287,28 +287,28 @@ export function BlogComments({ slug }: { slug: string }) {
                       setReplyFor(replyFor === c.id ? null : c.id)
                       setReplyBody('')
                     }}
-                    className="inline-flex items-center gap-1 text-xs text-apple-blue hover:text-apple-blue"
+                    className="inline-flex items-center gap-1 text-xs text-[#4CC9F0]"
                   >
                     <Reply size={12} />
                     Reply
                   </button>
                 )}
               </div>
-              <p className="mt-3 text-sm text-ink-tertiary leading-relaxed whitespace-pre-wrap">
+              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-cyan-100/75">
                 {c.body}
               </p>
 
               {c.replies?.length > 0 && (
-                <ul className="mt-4 space-y-3 border-l border-apple-blue/20 pl-4">
+                <ul className="mt-4 space-y-3 border-l border-[#4CC9F0]/25 pl-4">
                   {c.replies.map((r) => (
                     <li key={r.id}>
-                      <p className="text-xs font-medium text-apple-blue">
+                      <p className="text-xs font-medium text-[#4CC9F0]">
                         {r.authorName}
-                        <span className="ml-2 font-mono font-normal text-ink-secondary">
+                        <span className="ml-2 font-mono font-normal text-cyan-100/50">
                           {formatWhen(r.createdAt)}
                         </span>
                       </p>
-                      <p className="mt-1.5 text-sm text-ink-tertiary leading-relaxed whitespace-pre-wrap">
+                      <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-cyan-100/75">
                         {r.body}
                       </p>
                     </li>
@@ -324,12 +324,12 @@ export function BlogComments({ slug }: { slug: string }) {
                     placeholder={`Reply as ${profile.name}…`}
                     rows={3}
                     maxLength={2000}
-                    className="w-full rounded-lg border border-apple-blue/20 bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-muted outline-none focus:border-apple-blue/40 resize-y dark:bg-soft"
+                    className="w-full resize-y rounded-lg border border-[#4CC9F0]/25 bg-[#0A0E17] px-3 py-2 text-sm text-white outline-none placeholder:text-cyan-100/35 focus:border-[#4CC9F0]/50"
                   />
                   <button
                     type="submit"
                     disabled={submitting || !replyBody.trim()}
-                    className="btn-primary !px-4 !py-2 text-sm disabled:opacity-60"
+                    className="rounded-md border border-[#4CC9F0]/40 bg-[#4CC9F0]/10 px-4 py-2 text-sm text-[#9be7ff] disabled:opacity-60"
                   >
                     Post reply
                   </button>
